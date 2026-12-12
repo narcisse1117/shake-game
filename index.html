@@ -2,8 +2,15 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>몰래 뿅망치 — 부장님 몰래 스트레스 풀기</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>🔨 몰래 뿅망치 — 부장님 몰래 스트레스 풀기</title>
+  <meta name="description" content="부장님이 안 볼 때만 상사 인형을 뿅망치로! 휴대폰을 흔들어 스트레스를 풀고 칼퇴하세요.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="🔨 몰래 뿅망치">
+  <meta property="og:description" content="부장님이 안 볼 때만 상사 인형을 뿅망치로! 휴대폰을 흔들어 스트레스를 풀고 칼퇴하세요.">
+  <meta property="og:url" content="https://narcisse1117.github.io/shake-game/">
+  <meta name="theme-color" content="#f97316">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔨</text></svg>">
   <style>
     :root {
       --ink: #1f2937;
@@ -16,6 +23,7 @@
       --line: #fed7aa;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html, body { margin: 0; }
     body {
       font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -24,35 +32,45 @@
       -webkit-user-select: none;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      overscroll-behavior: none;
     }
-    .app { max-width: 480px; margin: 0 auto; padding: 16px 16px 32px; }
-    h1 { margin: 4px 0 2px; font-size: 1.7rem; text-align: center; }
-    .sub { margin: 0 0 14px; text-align: center; color: var(--muted); font-size: .95rem; }
-    .panel { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
-    .rules { margin: 0 0 8px; padding-left: 1.2em; line-height: 1.75; }
+    .app { max-width: 480px; margin: 0 auto; padding: 12px 14px calc(20px + env(safe-area-inset-bottom)); }
+    h1 { margin: 2px 0; font-size: 1.6rem; text-align: center; }
+    .sub { margin: 0 0 12px; text-align: center; color: var(--muted); font-size: .92rem; }
+    .panel { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
 
     .btn {
       display: block; width: 100%; margin-top: 10px; padding: 14px;
       font: inherit; font-size: 1.05rem; font-weight: 700;
       border: 2px solid var(--accent); border-radius: 14px;
       background: #fff; color: var(--accent-dark);
-      cursor: pointer; touch-action: manipulation;
+      cursor: pointer;
     }
     .btn.primary { background: var(--accent); color: #fff; }
     .btn:active { transform: scale(.97); }
-    .btn:focus-visible { outline: 3px solid #fdba74; outline-offset: 2px; }
-    .hit-btn { font-size: 1.6rem; padding: 18px; }
-    .hint { color: var(--muted); font-size: .85rem; text-align: center; margin: 10px 0 0; }
+    .btn:focus-visible, .chip:focus-within, .icon-btn:focus-visible { outline: 3px solid #fdba74; outline-offset: 2px; }
+    .hint { color: var(--muted); font-size: .82rem; text-align: center; margin: 10px 0 0; line-height: 1.5; }
 
-    /* 위쪽 정보 줄 */
-    .hud { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: center; margin-bottom: 10px; font-weight: 700; }
+    /* ---------- 시작 화면 ---------- */
+    .rules { margin: 0 0 10px; padding-left: 1.2em; line-height: 1.75; }
+    .best { margin: 0 0 12px; padding: 8px 12px; border-radius: 12px; background: var(--bg); text-align: center; font-weight: 700; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; border: 0; margin: 0; padding: 0; }
+    .options legend { float: left; margin-right: 4px; font-weight: 700; font-size: .9rem; }
+    .chip { position: relative; }
+    .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .chip span { display: inline-block; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--line); font-size: .88rem; font-weight: 700; }
+    .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .icon-btn { font: inherit; font-size: 1.1rem; border: 0; background: none; cursor: pointer; padding: 2px 4px; }
+
+    /* ---------- 게임 화면 ---------- */
+    .hud { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: 8px; align-items: center; margin-bottom: 8px; font-weight: 700; }
     .stress { height: 14px; border-radius: 999px; background: #fee2e2; overflow: hidden; }
     .stress > i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #f97316, #dc2626); transition: width .15s; }
     .clock { font-variant-numeric: tabular-nums; }
 
-    /* 부장님 자리 */
     .office { position: relative; background: #e0f2fe; border-radius: 14px; overflow: hidden; transition: background .2s; }
-    .office svg { display: block; width: 100%; height: auto; }
+    .office svg { display: block; width: 100%; height: clamp(110px, 23vh, 210px); }
     .office.look { background: #fecaca; }
     #boss-front { display: none; }
     .office.look #boss-front { display: inline; }
@@ -68,39 +86,52 @@
     }
     .bubble.show { opacity: 1; }
 
-    /* 내 책상의 상사 인형 */
-    .desk-area { position: relative; margin-top: 10px; background: #fef3c7; border-radius: 14px; overflow: hidden; }
-    .desk-area svg { display: block; width: 100%; height: auto; }
+    .desk-area { position: relative; margin-top: 8px; background: #fef3c7; border-radius: 14px; overflow: hidden; }
+    .desk-area svg { display: block; width: 100%; height: clamp(150px, 33vh, 300px); }
     #doll { transform-box: view-box; transform-origin: 100px 180px; }
     #doll.hit { animation: squash .16s ease-out; }
     @keyframes squash { 0% { transform: scale(1, 1); } 40% { transform: scale(1.2, .76); } 100% { transform: scale(1, 1); } }
-    #eyes-hit { display: none; }
+    #eyes-hit, #bandaid, #dizzy { display: none; }
     #doll.hit #eyes-hit { display: inline; }
     #doll.hit #eyes-normal { display: none; }
+    .desk-area.mid #bandaid, .desk-area.low #bandaid { display: inline; }
+    .desk-area.low #dizzy { display: inline; }
+    #dizzy { transform-box: view-box; transform-origin: 100px 30px; animation: spin 1.2s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
     .doll-say {
       position: absolute; left: 8px; top: 8px; max-width: 52%;
       background: #fff; border: 2px solid var(--ink); border-radius: 12px;
       padding: 3px 9px; font-size: .82rem; font-weight: 700;
     }
     .hammer {
-      position: absolute; right: 10%; top: 10%; font-size: 3.2rem; pointer-events: none;
+      position: absolute; right: 10%; top: 10%; font-size: 3rem; pointer-events: none;
       transform-origin: 80% 85%; transform: rotate(25deg); transition: transform .07s;
     }
     .hammer.swing { transform: rotate(-60deg); }
     .pop { position: absolute; font-weight: 900; color: var(--accent-dark); font-size: 1.6rem; pointer-events: none; animation: pop .6s ease-out forwards; }
     @keyframes pop { from { opacity: 1; transform: translate(-50%, 0) scale(.8); } to { opacity: 0; transform: translate(-50%, -54px) scale(1.25); } }
 
-    .msg { min-height: 1.6em; text-align: center; font-weight: 800; margin: 12px 0 0; }
+    .msg { min-height: 1.5em; text-align: center; font-weight: 800; margin: 10px 0 0; }
     .msg.bad { color: var(--danger); }
     .msg.good { color: var(--ok); }
+    .controls { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom)); }
+    .hit-btn { font-size: 1.6rem; padding: 16px; box-shadow: 0 6px 16px rgba(194, 65, 12, .25); }
+    .count {
+      position: absolute; inset: 0; z-index: 5; display: grid; place-items: center;
+      font-size: 5rem; font-weight: 900; color: var(--accent-dark);
+      background: rgba(255, 247, 237, .8); border-radius: 18px;
+    }
     .flash { position: fixed; inset: 0; background: rgba(220, 38, 38, .35); pointer-events: none; opacity: 0; transition: opacity .25s; }
     .flash.on { opacity: 1; }
 
-    /* 결과 */
-    .result-title { margin: 0 0 6px; font-size: 1.45rem; text-align: center; }
+    /* ---------- 결과 화면 ---------- */
+    .result-title { margin: 0 0 4px; font-size: 1.5rem; text-align: center; }
+    .rank { margin: 0 0 4px; text-align: center; font-size: 1.15rem; font-weight: 800; color: var(--accent-dark); }
+    .new-best { margin: 0 0 6px; text-align: center; font-weight: 900; color: var(--ok); animation: blink .6s ease-in-out 4 alternate; }
+    @keyframes blink { from { opacity: 1; } to { opacity: .35; } }
     .result-text { text-align: center; margin: 0 0 12px; }
     .label { font-weight: 800; margin: 14px 0 6px; }
-    pre { margin: 0; white-space: pre-wrap; word-break: break-all; background: #1f2937; color: #fde68a; padding: 12px; border-radius: 12px; font-size: .9rem; -webkit-user-select: text; user-select: text; }
+    pre { margin: 0; white-space: pre-wrap; word-break: break-all; background: #1f2937; color: #fde68a; padding: 12px; border-radius: 12px; font-size: .88rem; -webkit-user-select: text; user-select: text; }
     .copied { color: var(--ok); text-align: center; min-height: 1.2em; margin: 6px 0 0; font-weight: 700; }
 
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -115,10 +146,18 @@
     <section id="intro" class="panel">
       <ol class="rules">
         <li>📳 휴대폰을 <b>흔들 때마다 뿅!</b> 상사 인형을 때려요.</li>
-        <li>👀 부장님이 <b>"흠…"</b> 하고 움찔하면(진동 지잉) 곧 뒤돌아봐요.</li>
+        <li>👀 부장님이 <b>"흠…"</b> 하고 움찔하면(진동 지잉) 곧 뒤돌아봐요. 가끔은 페이크!</li>
         <li>🙅 부장님이 <b>보고 있을 때 때리면 걸려요.</b> 3번 걸리면 끝!</li>
         <li>🏃 <b>19:00 전에</b> 스트레스를 0%로 만들면 칼퇴 성공!</li>
       </ol>
+      <p class="best" id="best"></p>
+      <fieldset class="options">
+        <legend>흔들기 감도</legend>
+        <label class="chip"><input type="radio" name="sens" value="soft"><span>살살</span></label>
+        <label class="chip"><input type="radio" name="sens" value="normal"><span>보통</span></label>
+        <label class="chip"><input type="radio" name="sens" value="hard"><span>세게</span></label>
+        <button type="button" class="icon-btn sound-toggle" aria-pressed="true">🔊</button>
+      </fieldset>
       <button id="start-sensor" class="btn primary" type="button">📳 흔들어서 하기</button>
       <button id="start-button" class="btn" type="button">👆 버튼으로 하기</button>
       <p class="hint">센서 권한이 없거나 컴퓨터라면 버튼(또는 스페이스 키)으로 할 수 있어요.<br>등장인물은 모두 가상의 인형이에요 🙂</p>
@@ -127,10 +166,11 @@
     <!-- 게임 화면 -->
     <section id="game" class="panel" hidden>
       <div class="hud">
-        <span>😤</span>
+        <span aria-hidden="true">😤</span>
         <div class="stress" role="img" id="stress-wrap" aria-label="스트레스 100%"><i id="stress-bar"></i></div>
         <span class="clock" id="clock">18:00</span>
         <span id="lives" aria-label="남은 기회 3번">❤️❤️❤️</span>
+        <button type="button" class="icon-btn sound-toggle" aria-pressed="true">🔊</button>
       </div>
 
       <div class="office" id="office">
@@ -191,6 +231,15 @@
               <path d="M107 62 L115 70 M115 62 L107 70"/>
               <ellipse cx="100" cy="81" rx="6" ry="4"/>
             </g>
+            <g id="bandaid" transform="rotate(-25 116 50)">
+              <rect x="104" y="45" width="24" height="10" rx="5" fill="#fcd34d" stroke="#d97706" stroke-width="1.2"/>
+              <rect x="112" y="45" width="8" height="10" fill="#fde68a"/>
+            </g>
+            <g id="dizzy" font-size="14">
+              <text x="74" y="34">⭐</text>
+              <text x="112" y="28">💫</text>
+              <text x="94" y="20">⭐</text>
+            </g>
           </g>
         </svg>
         <div class="doll-say" id="doll-say">이거 오늘까지!</div>
@@ -198,21 +247,27 @@
       </div>
 
       <p class="msg" id="msg" aria-live="polite"></p>
-      <button id="hit-btn" class="btn primary hit-btn" type="button">🔨 뿅!</button>
+      <div class="controls">
+        <button id="hit-btn" class="btn primary hit-btn" type="button">🔨 뿅!</button>
+      </div>
       <p class="hint" id="mode-hint"></p>
+      <div class="count" id="count" hidden aria-live="assertive"></div>
     </section>
 
     <!-- 결과 화면 -->
     <section id="result" class="panel" hidden>
       <h2 class="result-title" id="result-title"></h2>
+      <p class="rank" id="rank"></p>
+      <p class="new-best" id="new-best" hidden>🎉 신기록!</p>
       <p class="result-text" id="result-text"></p>
       <div id="commit-box" hidden>
+        <button id="share-btn" class="btn primary" type="button">📤 친구에게 자랑하기</button>
         <p class="label">🎉 커밋 메시지가 만들어졌어요</p>
         <pre><code id="commit-msg"></code></pre>
         <button id="copy-btn" class="btn" type="button">📋 git 명령 복사</button>
-        <p class="copied" id="copied" aria-live="polite"></p>
       </div>
-      <button id="retry-btn" class="btn primary" type="button">다시 하기</button>
+      <p class="copied" id="copied" aria-live="polite"></p>
+      <button id="retry-btn" class="btn" type="button">다시 하기</button>
     </section>
   </main>
   <div class="flash" id="flash" aria-hidden="true"></div>
@@ -224,28 +279,108 @@
     const pick = (list) => list[Math.floor(Math.random() * list.length)];
     const buzz = (pattern) => { if (navigator.vibrate) navigator.vibrate(pattern); };
 
+    const GAME_URL = "https://narcisse1117.github.io/shake-game/";
     const LIVES = 3;
     const GAME_SECONDS = 60;   // 실제 60초 = 게임 속 18:00 ~ 19:00
-    const SHAKE_LIMIT = 13;    // 이만큼 세게 흔들면 한 번 때린 것으로 침 (m/s²)
     const SHAKE_GAP = 170;     // 흔들기 한 번을 여러 번으로 세지 않도록 최소 간격 (ms). 버튼 연타에도 같이 적용
     const HIT_POWER = 1.6;     // 한 번 때릴 때 줄어드는 스트레스 (%)
     const NAG_PER_SEC = 2.0;   // 가만히 있어도 잔소리가 쌓여 오르는 스트레스 (%/초)
+    const SENSITIVITY = { soft: 10, normal: 13, hard: 17 }; // 이만큼 세게 흔들면 한 번 때린 것으로 침 (m/s²)
 
     const DOLL_LINES = ["이거 오늘까지!", "회의 하나만 더 잡지", "주말에 잠깐만~", "보고서 다시!", "이건 자네가 해", "왜 벌써 가?"];
+    const DOLL_LINES_LOW = ["아야야…", "알았어 알았어!", "퇴근… 해도 돼…", "살려줘~"];
     const POPS = ["뿅!", "뾱!", "삑!", "뿅뿅!"];
 
+    // ---------- 휴대폰에 저장하는 설정과 기록 ----------
+    const store = {
+      get(key, fallback) {
+        try { const v = localStorage.getItem(key); return v == null ? fallback : JSON.parse(v); } catch (err) { return fallback; }
+      },
+      set(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* 저장 못 해도 게임은 계속 */ }
+      },
+    };
+    const settings = {
+      sound: store.get("bbyong-sound", true),
+      sens: SENSITIVITY[store.get("bbyong-sens", "normal")] ? store.get("bbyong-sens", "normal") : "normal",
+    };
+
+    // ---------- 효과음 (파일 없이 코드로 만든 소리) ----------
+    let audio = null;
+    function unlockAudio() {
+      if (!settings.sound) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audio = audio || new AC();
+        if (audio.state === "suspended") audio.resume();
+      } catch (err) {
+        audio = null;
+      }
+    }
+    function tone(freq, dur, { type = "sine", to = null, vol = 0.15, delay = 0 } = {}) {
+      if (!settings.sound || !audio) return;
+      const t = audio.currentTime + delay;
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (to) osc.frequency.exponentialRampToValueAtTime(to, t + dur);
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    }
+    const sfx = {
+      hit() { tone(1400, 0.08, { type: "square", to: 500, vol: 0.07 }); tone(700, 0.06, { type: "triangle", to: 1300, vol: 0.06, delay: 0.05 }); },
+      warn() { tone(210, 0.35, { to: 150, vol: 0.22 }); },
+      fake() { tone(150, 0.2, { to: 210, vol: 0.15 }); },
+      caught() { tone(520, 0.16, { type: "sawtooth", vol: 0.1 }); tone(390, 0.3, { type: "sawtooth", vol: 0.1, delay: 0.17 }); },
+      count() { tone(660, 0.12, { type: "triangle", vol: 0.15 }); },
+      go() { tone(990, 0.22, { type: "triangle", vol: 0.18 }); },
+      win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, { type: "triangle", vol: 0.15, delay: i * 0.12 })); },
+      lose() { [392, 330, 262].forEach((f, i) => tone(f, 0.28, { vol: 0.15, delay: i * 0.2 })); },
+    };
+
+    function renderSound() {
+      for (const b of document.querySelectorAll(".sound-toggle")) {
+        b.textContent = settings.sound ? "🔊" : "🔇";
+        b.setAttribute("aria-pressed", String(settings.sound));
+        b.setAttribute("aria-label", settings.sound ? "소리 끄기" : "소리 켜기");
+      }
+    }
+    for (const b of document.querySelectorAll(".sound-toggle")) {
+      b.addEventListener("click", () => {
+        settings.sound = !settings.sound;
+        store.set("bbyong-sound", settings.sound);
+        if (settings.sound) unlockAudio();
+        renderSound();
+      });
+    }
+    for (const r of document.querySelectorAll('input[name="sens"]')) {
+      r.checked = r.value === settings.sens;
+      r.addEventListener("change", () => {
+        settings.sens = r.value;
+        store.set("bbyong-sens", r.value);
+      });
+    }
+
+    // ---------- 상태 ----------
     const state = {
-      playing: false, stress: 100, lives: LIVES, hits: 0, combo: 0,
+      playing: false, paused: false, pausedAt: 0, stress: 100, lives: LIVES, hits: 0, combo: 0,
       lastHit: 0, lastSwing: -Infinity, lastSensorHit: 0, sensorHits: 0, gotMotion: false,
       startAt: 0, caughtUntil: 0, lastFrame: 0,
     };
-    const boss = { state: "away", until: 0 };
+    const boss = { state: "away", until: 0, faked: false };
     let sensorOn = false;
     let lastG = null;
+    let countTimer = null;
 
     // ---------- 화면 전환 ----------
     function show(id) {
       for (const s of ["intro", "game", "result"]) $(s).hidden = s !== id;
+      if (id === "intro") renderBest();
     }
 
     function say(text, kind = "") {
@@ -258,12 +393,23 @@
       $("boss-bubble").classList.toggle("show", Boolean(text));
     }
 
+    function clockFromMinutes(m) {
+      return m >= 60 ? "19:00" : `18:${String(Math.floor(m)).padStart(2, "0")}`;
+    }
+
+    function renderBest() {
+      const best = store.get("bbyong-best", null);
+      $("best").textContent = best
+        ? `🏆 내 최고 기록: ${clockFromMinutes(best.minutes)} 칼퇴 (뿅망치 ${best.hits}번)`
+        : "아직 기록이 없어요. 첫 칼퇴에 도전!";
+    }
+
     // ---------- 센서 ----------
     async function enableSensor() {
       if (!("DeviceMotionEvent" in window)) return false;
       try {
         if (typeof DeviceMotionEvent.requestPermission === "function") {
-          const answer = await DeviceMotionEvent.requestPermission(); // 아이폰은 사용자가 허락해야 함
+          const answer = await DeviceMotionEvent.requestPermission(); // 아이폰은 버튼을 누른 뒤 허락을 받아야 함
           if (answer !== "granted") return false;
         }
       } catch (err) {
@@ -277,7 +423,7 @@
     }
 
     function onMotion(e) {
-      if (!state.playing) return;
+      if (!state.playing || state.paused) return;
       let power = null;
       const a = e.acceleration;
       if (a && a.x != null) {
@@ -291,7 +437,7 @@
       }
       state.gotMotion = true;
       const now = performance.now();
-      if (power > SHAKE_LIMIT && now - state.lastSensorHit > SHAKE_GAP) {
+      if (power > SENSITIVITY[settings.sens] && now - state.lastSensorHit > SHAKE_GAP) {
         state.lastSensorHit = now;
         state.sensorHits++;
         hit();
@@ -300,33 +446,67 @@
 
     // ---------- 시작 ----------
     $("start-sensor").addEventListener("click", async () => {
+      unlockAudio();
       const ok = await enableSensor();
-      begin(ok ? "sensor" : "button");
-      if (!ok) say("센서를 쓸 수 없어서 버튼으로 해요. 🔨 뿅!을 연타하세요");
+      begin(ok ? "sensor" : "button", ok ? "" : "센서를 쓸 수 없어서 버튼으로 해요. 🔨 뿅!을 연타하세요");
     });
-    $("start-button").addEventListener("click", () => begin("button"));
+    $("start-button").addEventListener("click", () => {
+      unlockAudio();
+      begin("button");
+    });
     $("retry-btn").addEventListener("click", () => show("intro"));
 
-    function begin(mode) {
+    function begin(mode, notice = "") {
       Object.assign(state, {
-        playing: true, stress: 100, lives: LIVES, hits: 0, combo: 0,
-        lastHit: 0, lastSwing: -Infinity, lastSensorHit: 0, sensorHits: 0, gotMotion: false,
-        startAt: performance.now(), caughtUntil: 0, lastFrame: performance.now(),
+        playing: false, paused: false, stress: 100, lives: LIVES, hits: 0, combo: 0,
+        lastHit: 0, lastSwing: -Infinity, lastSensorHit: 0, sensorHits: 0, gotMotion: false, caughtUntil: 0,
       });
       lastG = null;
-      setBoss("away", rand(2500, 3500));
+      boss.faked = false;
+      setBoss("away", 0);
+      $("doll-say").textContent = DOLL_LINES[0];
       show("game");
       hud();
       $("mode-hint").textContent = mode === "sensor"
         ? "휴대폰을 휙휙 흔들어 때리세요. 버튼을 눌러도 돼요."
         : "버튼을 연타하세요. 컴퓨터는 스페이스 키도 돼요.";
+      say(notice || "준비하세요!");
+      countdown(mode, notice);
+    }
+
+    // 3, 2, 1 동안 휴대폰을 손에 쥘 시간을 준다.
+    function countdown(mode, notice) {
+      clearTimeout(countTimer);
+      const el = $("count");
+      el.hidden = false;
+      let n = 3;
+      const step = () => {
+        if (n > 0) {
+          el.textContent = n;
+          sfx.count();
+          n--;
+          countTimer = setTimeout(step, 700);
+        } else {
+          el.textContent = "뿅!";
+          sfx.go();
+          countTimer = setTimeout(() => { el.hidden = true; }, 350);
+          go(mode, notice);
+        }
+      };
+      step();
+    }
+
+    function go(mode, notice) {
+      const now = performance.now();
+      Object.assign(state, { playing: true, startAt: now, lastFrame: now });
+      setBoss("away", rand(2500, 3500));
       if (mode === "sensor") {
         say("흔들어서 뿅! 부장님이 돌아보면 멈춰요");
         setTimeout(() => {
-          if (state.playing && !state.gotMotion) say("센서 신호가 없어요. 🔨 뿅! 버튼을 연타해도 돼요");
+          if (state.playing && !state.gotMotion) say("센서 신호가 없어요. 🔨 뿅! 버튼을 연타하거나 감도를 '살살'로 바꿔 보세요");
         }, 2500);
       } else {
-        say("뿅! 버튼 연타! 부장님이 돌아보면 멈춰요");
+        say(notice || "뿅! 버튼 연타! 부장님이 돌아보면 멈춰요");
       }
       requestAnimationFrame(frame);
     }
@@ -339,6 +519,7 @@
       if (next === "warn") {
         bossSay("흠…");
         buzz([40, 60, 40]);
+        sfx.warn();
       } else if (next === "look") {
         bossSay(pick(["응?", "…", "다들 열심히 하지?", "뭐 소리 안 났나?"]));
       } else {
@@ -346,22 +527,39 @@
       }
     }
 
-    // 스트레스가 줄수록(게임 후반) 부장님이 더 자주 돌아본다.
+    // 스트레스가 줄수록(게임 후반) 부장님이 더 자주 돌아보고, 페이크도 늘어난다.
+    function lateness() {
+      return 1 - state.stress / 100;
+    }
+
     function awayTime() {
-      const late = 1 - state.stress / 100;
+      const late = lateness();
       return rand(2300 - late * 900, 4300 - late * 1700);
     }
 
     function updateBoss(now) {
       if (now < boss.until) return;
-      if (boss.state === "away") setBoss("warn", 650);
-      else if (boss.state === "warn") setBoss("look", rand(1100, 1900));
-      else setBoss("away", awayTime());
+      if (boss.state === "away") {
+        setBoss("warn", 650);
+      } else if (boss.state === "warn") {
+        if (!boss.faked && Math.random() < 0.12 + lateness() * 0.25) {
+          boss.faked = true; // 페이크는 연달아 하지 않는다
+          setBoss("away", rand(700, 1400));
+          bossSay("…아니다");
+          sfx.fake();
+          setTimeout(() => { if (boss.state === "away") bossSay(""); }, 700);
+        } else {
+          boss.faked = false;
+          setBoss("look", rand(1100, 1900));
+        }
+      } else {
+        setBoss("away", awayTime());
+      }
     }
 
     // ---------- 때리기 ----------
     function hit() {
-      if (!state.playing) return;
+      if (!state.playing || state.paused) return;
       const now = performance.now();
       if (now < state.caughtUntil) return; // 방금 걸린 직후 잠깐은 무시
       if (now - state.lastSwing < SHAKE_GAP) return; // 너무 빠른 연타는 한 번으로
@@ -378,8 +576,9 @@
       state.hits++;
       state.stress = Math.max(0, state.stress - (HIT_POWER + Math.min(state.combo, 5) * 0.12));
       buzz(15);
+      sfx.hit();
       popText(state.combo >= 3 ? `${state.combo}콤보!` : pick(POPS));
-      if (Math.random() < 0.3) $("doll-say").textContent = pick(DOLL_LINES);
+      if (Math.random() < 0.3) $("doll-say").textContent = pick(state.stress < 30 ? DOLL_LINES_LOW : DOLL_LINES);
       hud();
       if (state.stress <= 0) end(true);
     }
@@ -411,6 +610,7 @@
       state.caughtUntil = performance.now() + 900;
       bossSay("자네 지금 뭐 하나?!");
       buzz([300, 80, 300]);
+      sfx.caught();
       $("flash").classList.add("on");
       setTimeout(() => $("flash").classList.remove("on"), 300);
       hud();
@@ -427,22 +627,18 @@
       return Math.min(GAME_SECONDS, (performance.now() - state.startAt) / 1000) * (60 / GAME_SECONDS);
     }
 
-    function clockText() {
-      const m = Math.floor(minutesPassed());
-      return m >= 60 ? "19:00" : `18:${String(m).padStart(2, "0")}`;
-    }
-
     function hud() {
       const s = Math.round(state.stress);
       $("stress-bar").style.width = s + "%";
       $("stress-wrap").setAttribute("aria-label", `스트레스 ${s}%`);
       $("lives").textContent = "❤️".repeat(state.lives) + "🤍".repeat(LIVES - state.lives);
       $("lives").setAttribute("aria-label", `남은 기회 ${state.lives}번`);
-      $("clock").textContent = clockText();
+      $("clock").textContent = state.playing ? clockFromMinutes(minutesPassed()) : "18:00";
+      $("desk").className = "desk-area" + (s < 25 ? " low" : s < 60 ? " mid" : "");
     }
 
     function frame(now) {
-      if (!state.playing) return;
+      if (!state.playing || state.paused) return;
       const dt = Math.min(0.1, (now - state.lastFrame) / 1000);
       state.lastFrame = now;
       state.stress = Math.min(100, state.stress + NAG_PER_SEC * dt); // 잔소리는 계속 쌓인다
@@ -455,42 +651,99 @@
       requestAnimationFrame(frame);
     }
 
+    // 다른 앱에 다녀오면 멈췄다가 이어서 한다.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && state.playing && !state.paused) {
+        state.paused = true;
+        state.pausedAt = performance.now();
+      } else if (!document.hidden && state.paused) {
+        const gap = performance.now() - state.pausedAt;
+        state.startAt += gap;
+        boss.until += gap;
+        state.caughtUntil += gap;
+        state.lastFrame = performance.now();
+        state.paused = false;
+        say("다시 시작! 부장님 조심");
+        requestAnimationFrame(frame);
+      }
+    });
+
     // ---------- 끝 ----------
+    function rankFor(minutes) {
+      if (minutes <= 25) return { icon: "🏆", name: "전설의 칼퇴러" };
+      if (minutes <= 35) return { icon: "🥇", name: "칼퇴 장인" };
+      if (minutes <= 45) return { icon: "🥈", name: "눈치 백단" };
+      return { icon: "🥉", name: "아슬아슬 퇴근" };
+    }
+
+    let shareText = "";
+
     function end(win, text) {
+      const minutes = Math.floor(minutesPassed());
       state.playing = false;
       setBoss("away", 0);
       const method = state.sensorHits > 0 ? "흔들기 센서" : "버튼 연타";
       const caughtCount = LIVES - state.lives;
       show("result");
       $("copied").textContent = "";
+      $("new-best").hidden = true;
       if (win) {
-        const time = clockText();
+        const time = clockFromMinutes(minutes);
+        const rank = rankFor(minutes);
+        const flawless = caughtCount === 0 ? " · 🛡️ 무결점" : "";
         $("result-title").textContent = "🏃 칼퇴 성공!";
+        $("rank").textContent = `${rank.icon} ${rank.name}${flawless}`;
         $("result-text").textContent = `뿅망치 ${state.hits}번 · ${time} 퇴근 · 걸린 횟수 ${caughtCount}번`;
         $("commit-msg").textContent =
-          `feat: 뿅망치 ${state.hits}번으로 스트레스 0%, ${time} 칼퇴 성공 🏃 (걸린 횟수 ${caughtCount}번, ${method})`;
+          `feat: 뿅망치 ${state.hits}번으로 스트레스 0%, ${time} 칼퇴 성공 🏃 (${rank.name}, 걸린 횟수 ${caughtCount}번, ${method})`;
         $("commit-box").hidden = false;
+        shareText = `🔨 몰래 뿅망치에서 ${time}에 칼퇴했어요! ${rank.icon} ${rank.name} (뿅망치 ${state.hits}번, 걸린 횟수 ${caughtCount}번) 나보다 빨리 퇴근할 수 있어?`;
+
+        const best = store.get("bbyong-best", null);
+        if (!best || minutes < best.minutes || (minutes === best.minutes && state.hits < best.hits)) {
+          store.set("bbyong-best", { minutes, hits: state.hits });
+          $("new-best").hidden = false;
+        }
         buzz([60, 40, 60, 40, 160]);
+        sfx.win();
       } else {
         $("result-title").textContent = "😇 야근 확정…";
+        $("rank").textContent = "";
         $("result-text").textContent = `${text} (남은 스트레스 ${Math.round(state.stress)}%)`;
         $("commit-box").hidden = true;
+        sfx.lose();
       }
     }
 
-    $("copy-btn").addEventListener("click", async () => {
-      const command = `git commit -m "${$("commit-msg").textContent}"`;
+    async function copyText(text) {
       try {
-        await navigator.clipboard.writeText(command);
+        await navigator.clipboard.writeText(text);
       } catch (err) {
         const box = document.createElement("textarea");
-        box.value = command;
+        box.value = text;
         document.body.appendChild(box);
         box.select();
         document.execCommand("copy");
         box.remove();
       }
-      $("copied").textContent = "복사했어요! 터미널에 붙여 넣으세요";
+    }
+
+    $("copy-btn").addEventListener("click", async () => {
+      await copyText(`git commit -m "${$("commit-msg").textContent}"`);
+      $("copied").textContent = "git 명령을 복사했어요! 터미널에 붙여 넣으세요";
+    });
+
+    $("share-btn").addEventListener("click", async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "🔨 몰래 뿅망치", text: shareText, url: GAME_URL });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return; // 사용자가 닫음
+        }
+      }
+      await copyText(`${shareText}\n${GAME_URL}`);
+      $("copied").textContent = "자랑 문구와 게임 주소를 복사했어요!";
     });
 
     // ---------- 버튼·키보드 ----------
@@ -502,6 +755,9 @@
         hit();
       }
     });
+
+    renderSound();
+    renderBest();
   </script>
 </body>
 </html>
